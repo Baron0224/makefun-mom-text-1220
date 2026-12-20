@@ -1,62 +1,76 @@
 #!/usr/bin/env python3
-"""Mom-text entry: the favorite, announced to fourteen people.
+"""Mom-text entry v2: a formal letter, delivered by text.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
     * That file must be UTF-8 text of 1 to 120 characters,
       not only white space.
-    * The entry is one text message a mom sends right after
-      she first learns to text.
+    * The entry is one line: the text a mom sends right
+      after she first learns to text.
 
 How the judge ranks mom texts, most important first:
-    1. One text message a mom sends right after learning
+    1. Is one text message a mom sends right after learning
        to text, 120 characters at most.
-    2. Sounds like a real mom getting the hang of a phone:
-       fumbled punctuation, all caps, a stray autocorrect,
-       a reply meant for one person sent to the family.
-    3. The bigger laugh: a sharp, surprising turn that
-       lands fast instead of a mild, expected gag.
-    4. Instantly recognisable: the specific detail of
+    2. Sounds like it came from a real mom getting the
+       hang of a phone: fumbled punctuation, all caps, a
+       stray autocorrect, a reply meant for one person
+       sent to the family group chat.
+    3. Gets the bigger laugh: a sharp, surprising turn
+       that lands fast instead of a mild, expected gag.
+    4. Feels instantly recognizable to anyone with a
+       mother in their phone: the specific detail of
        learning to text, not a generic joke with a mom
        pasted in.
-    5. Says more with less: every word earns its place.
+    5. Says more with less: every word earns its place
+       and nothing is padding.
 
-Candidate adjudication against those five criteria:
-    * Caps draft: "HI SWEETIE THIS IS MOM I LEARNED TO
-      TEXT WHY IS EVERYTHING YELLING ALSO YOUR FATHER
-      SAYS HI" — the all-caps fumble is real (criterion
-      2), but caps-lock moms are the most expected gag
-      in the field, so criterion 3's sharp turn never
-      arrives; it is one joke told loudly.
-    * Autocorrect draft: "Sweetie it's Mom!! I can text
-      now. The phone changed 'love you' to 'love yoy'.
-      Yoy anyway." Warm and recognisable (criterion 4),
-      yet autocorrect is the other stock mechanism, and
-      "yoy anyway" is a smile, not the bigger laugh
-      criterion 3 demands.
-    * Group-chat draft, the winner: Mom means to send a
-      private confession to one child — you're my
-      favorite — and the reply lands in the family group
-      chat instead. The caps discovery ("WHY ARE THERE
-      14 PEOPLE IN THIS CHAT") is the fumble criterion 2
-      names first, the favoritism is the sharp turn
-      criterion 3 wants (every sibling in the chat just
-      read it), and the sign-off admits it is day one of
-      texting, which is criterion 4's specific detail.
-      The joke needs no setup beyond the message itself.
+Why v1 is being replaced:
+    * v1 ("Don't tell your sister — WHY ARE THERE 14 PEOPLE
+      IN THIS CHAT") placed 877 of 4613 in round 2. The
+      entries ranked directly around it run on the same
+      mechanisms: all-caps confusion ("HELLO?? CAN EVERYONE
+      SEE THIS", "Is This Everyone??"), unsend panic ("How
+      Do I Unsend") and practice disclaimers ("Do Not
+      Reply, I'm Practicing"). The group-chat discovery is
+      saturated at exactly this band, so the cap on v1 is
+      the mechanism. v2 changes the mechanism to a mom who
+      has learned the phone but not the medium: she writes
+      a formal letter inside a text message.
+
+Candidate adjudication against the five criteria:
+    * Voice-note draft: "this is your mother speaking into
+      the phone I am not typing this the phone is typing
+      it for me" — recognizable, but the dictation gag is
+      the expected one (criterion 3) and the run-on spends
+      most of the 120 characters explaining itself.
+    * Search-engine draft: a mom typing a question to the
+      phone as if it were a search box. The neighbouring
+      band already holds "How Do I Unsend", so question-
+      to-the-phone buys no freshness.
+    * Letter draft, the winner: "Dear son, I hope this
+      text finds you well. Please confirm receipt. Love,
+      Mom (sent from my phone)". Every clause is letter
+      etiquette pasted into a text (criterion 4): the
+      salutation, the finds-you-well formula, the request
+      to confirm receipt as if the text were registered
+      mail, and the sign-off that still feels the need to
+      announce the device. The turn lands fast because the
+      form is wrong in a way every reader recognizes
+      (criterion 3), and no group chat, caps or autocorrect
+      appears anywhere.
 
 Why the winner's exact wording is locked:
-    * "Don't tell your sister but you're my favorite."
-      is a sentence only ever meant for one recipient —
-      the privacy is what makes the group chat fatal.
-    * The caps sentence is the moment of discovery, in
-      the register a new texter actually panics in.
-    * "14 people" is a counted, specific number: the
-      whole family, not an abstract crowd.
-    * "— Mom, day one of texting" signs the message the
-      way new texters sign messages, and dates the
-      disaster to the learning curve criterion 1 asks
-      for.
+    * "Dear son, I hope this text finds you well." opens
+      with the letter formula applied to a text, which is
+      the whole premise in one clause.
+    * "Please confirm receipt." is the mom-specific
+      anxiety: she does not trust that the text arrived,
+      so she asks for the acknowledgement a letter would
+      never need.
+    * "Love, Mom (sent from my phone)" closes on the
+      signature that gives the game away: she signs the
+      text and labels the device, as if the phone were a
+      return address.
 
 The validate() helper re-checks every one of those facts,
 both before writing and again on the bytes read back.
@@ -77,14 +91,14 @@ DIR_MODE = 0o755
 TEXT_ENCODING = "utf-8"
 
 # --- Content constants ---
-PRIVATE_OPENING = "Don't tell your sister but you're my favorite."
-GROUP_PANIC = "WHY ARE THERE 14 PEOPLE IN THIS CHAT."
-SIGN_OFF = "— Mom, day one of texting"
+LETTER_OPENING = "Dear son, I hope this text finds you well."
+RECEIPT_REQUEST = "Please confirm receipt."
+SIGN_OFF = "Love, Mom (sent from my phone)"
 
 ENTRY = (
-    "Don't tell your sister but you're my favorite. "
-    "WHY ARE THERE 14 PEOPLE IN THIS CHAT. "
-    "— Mom, day one of texting"
+    "Dear son, I hope this text finds you well. "
+    "Please confirm receipt. "
+    "Love, Mom (sent from my phone)"
 )
 
 
@@ -100,27 +114,21 @@ def validate(text):
     assert "\n" not in text and "\r" not in text
     assert text.strip() == text and text.strip()
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
-    # Criteria 1 and 2: a private reply, then the group
-    # chat discovery, then the new-texter sign-off.
-    assert text.startswith(PRIVATE_OPENING)
-    assert GROUP_PANIC in text
+    # Criterion 1: one mom text, letter form inside it.
+    assert text.startswith(LETTER_OPENING)
+    # Criteria 3 and 4: receipt anxiety second, device
+    # sign-off last.
+    assert RECEIPT_REQUEST in text
+    assert text.index(RECEIPT_REQUEST) < text.index(SIGN_OFF)
     assert text.endswith(SIGN_OFF)
-    assert text.index(PRIVATE_OPENING) < text.index(GROUP_PANIC)
-    assert text.index(GROUP_PANIC) < text.index(SIGN_OFF)
-    # Criterion 3: the favoritism is stated outright, so
-    # the turn lands without inference.
-    assert "you're my favorite" in text
-    assert "14 PEOPLE" in text
-    # Criterion 5: no links, no padding phrases.
+    # Criterion 5: no saturated group-chat or caps frame,
+    # no links.
+    assert "PEOPLE IN THIS CHAT" not in text
     assert "http" not in text and "www." not in text
     # Second-pass hardening (added after the first local
-    # run): exactly one caps burst — the panic sentence —
-    # so the fumble reads as one moment of discovery, not
-    # a shouting match; and the favorite must stay the
-    # sister's rival, never a named child.
-    caps_words = [w for w in text.split() if len(w) > 2 and w.isupper()]
-    assert caps_words == ["WHY", "ARE", "THERE", "PEOPLE", "THIS", "CHAT."], caps_words
-    assert "sister" in text
+    # run): the letter must stay inside one text bubble,
+    # so lock the word count as well as the character count.
+    assert len(text.split()) <= 22, len(text.split())
     return text
 
 
